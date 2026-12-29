@@ -125,7 +125,13 @@ class MicrosoftAzureSqlConnector(BaseConnector):
                 return RetVal(phantom.APP_SUCCESS)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to retrieve results from query, Error: {error_message}", None))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Unable to retrieve results from query, Error: {error_message}",
+                    None,
+                )
+            )
         return RetVal(phantom.APP_SUCCESS, results)
 
     def _check_for_valid_schema(self, action_result, schema):
@@ -135,11 +141,15 @@ class MicrosoftAzureSqlConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error searching for schema, Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error searching for schema, Error: {error_message}"
+            )
 
         results = self._cursor.fetchall()
         if len(results) == 0:
-            return action_result.set_status(phantom.APP_ERROR, "The specified schema could not be found")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The specified schema could not be found"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -152,14 +162,19 @@ class MicrosoftAzureSqlConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error searching for table, Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error searching for table, Error: {error_message}"
+            )
 
         results = self._cursor.fetchall()
         if len(results) == 0:
-            return action_result.set_status(phantom.APP_ERROR, "The specified table could not be found")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The specified table could not be found"
+            )
         elif check_single and len(results) > 1:  # There is more than 1 table
             return action_result.set_status(
-                phantom.APP_ERROR, "More than 1 table has that name. Please specify a table schema to distinguish the table"
+                phantom.APP_ERROR,
+                "More than 1 table has that name. Please specify a table schema to distinguish the table",
             )
 
         return phantom.APP_SUCCESS
@@ -185,7 +200,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
         table_schema = param.get("table_schema")
         dbname = self.database
 
-        query = "SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = %s AND TABLE_CATALOG = %s"
+        query = (
+            "SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = %s AND TABLE_CATALOG = %s"
+        )
 
         if table_schema:
             if phantom.is_fail(self._check_for_valid_schema(action_result, table_schema)):
@@ -198,7 +215,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error listing tables, Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error listing tables, Error: {error_message}"
+            )
 
         ret_val, results = self._get_query_results(action_result)
         if phantom.is_fail(ret_val):
@@ -221,10 +240,14 @@ class MicrosoftAzureSqlConnector(BaseConnector):
         table_schema = param.get("table_schema")
         dbname = self.database
 
-        if phantom.is_fail(self._check_for_valid_table(action_result, table_name, not bool(table_schema))):
+        if phantom.is_fail(
+            self._check_for_valid_table(action_result, table_name, not bool(table_schema))
+        ):
             return phantom.APP_ERROR
 
-        query = "SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = %s AND TABLE_CATALOG = %s"
+        query = (
+            "SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = %s AND TABLE_CATALOG = %s"
+        )
 
         if table_schema:
             if phantom.is_fail(self._check_for_valid_schema(action_result, table_schema)):
@@ -238,7 +261,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error listing columns, Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error listing columns, Error: {error_message}"
+            )
 
         ret_val, results = self._get_query_results(action_result)
         if phantom.is_fail(ret_val):
@@ -258,7 +283,11 @@ class MicrosoftAzureSqlConnector(BaseConnector):
     def _get_format_vars(self, param):
         format_vars = param.get("format_vars", [])
         if format_vars:
-            format_vars = tuple(next(csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")))
+            format_vars = tuple(
+                next(
+                    csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")
+                )
+            )
         return format_vars
 
     def _handle_run_query(self, param):
@@ -269,7 +298,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error running query, Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error running query, Error: {error_message}"
+            )
 
         ret_val, results = self._get_query_results(action_result)
         if phantom.is_fail(ret_val):
@@ -287,7 +318,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
                 self._connection.commit()
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"unable to commit changes, Error: {error_message}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"unable to commit changes, Error: {error_message}"
+                )
 
         for row in results:
             action_result.add_data({key: str(value) for key, value in row.items()})
@@ -322,7 +355,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
         if verify_server_cert:
             ca_file = "system"
             if ca_certificate:
-                ca_file_obj = tempfile.NamedTemporaryFile(mode="w", prefix="azure_sql_ca_", suffix=".pem", delete=False)
+                ca_file_obj = tempfile.NamedTemporaryFile(
+                    mode="w", prefix="azure_sql_ca_", suffix=".pem", delete=False
+                )
                 self._ca_certificate_path = ca_file_obj.name
                 try:
                     ca_file_obj.write(ca_certificate)
@@ -333,9 +368,13 @@ class MicrosoftAzureSqlConnector(BaseConnector):
 
             lines.extend([f"ca file = {ca_file}", "check certificate hostname = yes"])
         else:
-            self.save_progress("Warning: TLS server certificate validation is disabled for this asset")
+            self.save_progress(
+                "Warning: TLS server certificate validation is disabled for this asset"
+            )
 
-        conf_file = tempfile.NamedTemporaryFile(mode="w", prefix="azure_sql_freetds_", suffix=".conf", delete=False)
+        conf_file = tempfile.NamedTemporaryFile(
+            mode="w", prefix="azure_sql_freetds_", suffix=".conf", delete=False
+        )
         self._freetds_conf_path = conf_file.name
         try:
             conf_file.write("\n".join(lines) + "\n")
@@ -356,7 +395,11 @@ class MicrosoftAzureSqlConnector(BaseConnector):
         try:
             self._configure_freetds(verify_server_cert, ca_certificate)
             self._connection = pymssql.connect(  # pylint: disable=no-member
-                server=host, user=username, password=password, database=database, port=MSAZURESQL_PORT
+                server=host,
+                user=username,
+                password=password,
+                database=database,
+                port=MSAZURESQL_PORT,
             )
             self._cursor = self._connection.cursor()
         except Exception as e:
@@ -383,7 +426,9 @@ class MicrosoftAzureSqlConnector(BaseConnector):
                 try:
                     os.unlink(temp_path)
                 except OSError:
-                    self.debug_print(f"Error deleting temporary TLS configuration file: {temp_path}")
+                    self.debug_print(
+                        f"Error deleting temporary TLS configuration file: {temp_path}"
+                    )
 
         if self._previous_freetds_conf is None:
             os.environ.pop("FREETDSCONF", None)
@@ -404,7 +449,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -436,7 +483,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platfrom. Error: {e}")
