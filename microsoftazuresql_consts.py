@@ -1,4 +1,4 @@
-# File: microsoftazuresql_consts.py
+# This source file is microsoftazuresql_consts.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
