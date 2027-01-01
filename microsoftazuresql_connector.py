@@ -117,7 +117,7 @@ class MicrosoftAzureSqlConnector(BaseConnector):
                             try:
                                 date_from_byte = self._bytes_to_date(column)
                                 column = str(date_from_byte)
-                            except:
+                            except BaseException:
                                 column = f"0x{binascii.hexlify(column).decode().upper()}"
                         column_dict[columns[index][0]] = column
                     results.append(column_dict)
